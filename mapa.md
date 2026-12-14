@@ -5,7 +5,8 @@ markmap:
 ---
 # Lector de datos (imagen, PDF, audio)
 ## Siguiente paso
-- ⏳ Crear repo privado lector-datos (tú)
+- ⏳ Probar con tus fotos, PDF y audios reales
+- ✅ Repo privado lector-datos (14-dic)
 ## Investigación (paso 1)
 - ✅ 30 repos revisados (14-dic)
 - ✅ Informe y tabla comparativa
@@ -37,7 +38,7 @@ markmap:
 - 🔄 Skill delgada lector-datos (falta guardarla)
 - ⏳ Pruebas con tus archivos reales
 ## Relaciones
-- Crear repo privado lector-datos (tú) -> Skill delgada lector-datos : bloquea
+- Repo privado lector-datos (14-dic) -> Skill delgada lector-datos : alimenta
 - Informe y tabla comparativa -> Ruteador por tipo de archivo : alimenta
 - Reutilizable: validaciones y caché -> Confianza y revisión humana : alimenta
 - Normalizador de medidas -> Cotizaciones albrisa : valida
