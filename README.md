@@ -38,6 +38,11 @@ Como API (web, app o bot de WhatsApp/Telegram):
 uvicorn lector.servidor:app --port 8000
 # POST /leer  archivo=@foto.jpg  rubro=repuestos  plantilla=pedido
 ```
+Seguridad de la API:
+- Límite de tamaño con `LECTOR_MAX_MB` (por defecto 25). Pasado el límite responde 413 sin leer todo el archivo.
+- Solo acepta PDF, imágenes, audios y texto (si no, 415). El archivo se guarda con un nombre puesto por el servidor en una carpeta temporal que se borra al terminar.
+- `rubro` y `plantilla` deben ser nombres que existen (si no, 400); nunca arman rutas.
+- No trae clave de acceso ni límite de pedidos por minuto: ponlos delante (Cloudflare, tu backend o el bot) antes de abrirla a internet.
 
 ## Rubro nuevo (ej. repuestos, floristería, botica)
 1. Copia `rubros/_plantilla/` con el nombre del rubro.

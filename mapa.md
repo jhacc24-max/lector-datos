@@ -26,6 +26,8 @@ markmap:
 - ✅ Plantillas JSON por documento
 - ✅ Confianza y revisión humana
 - ✅ API para web y bots
+- ✅ API segura: límite de tamaño y rutas seguras (14-dic, PR)
+- ⏳ Clave de acceso y límite de pedidos en la API
 ## Paquetes por uso
 - 🔄 Cotizaciones albrisa (plantilla base)
 - 🔄 Boletas de la botica (plantilla base)
@@ -50,5 +52,6 @@ markmap:
 - Código de fotos (proyecto cotizacion) -> Normalizador de medidas : alimenta
 - Normalizador de medidas -> Plantilla de paquete de rubro : reemplaza
 - Plantilla de paquete de rubro -> Repuestos autos y motos : usa
+- API segura: límite de tamaño y rutas seguras -> API para web y bots : protege
 ## Resúmenes
 - PDF texto: pypdfium2 + pdfplumber + Fotos: RapidOCR y PaddleOCR-VL + Audio: faster-whisper : lectores gratis

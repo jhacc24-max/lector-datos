@@ -1,27 +1,62 @@
 """API para web, apps y bots: POST /leer con el archivo. Opcional: pip install "lector[servidor]".
 Correr: uvicorn lector.servidor:app --host 0.0.0.0 --port 8000
+Límite de tamaño: variable LECTOR_MAX_MB (por defecto 25). Pasado el límite responde 413.
 """
 from __future__ import annotations
 
 import tempfile
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 
-from .motor import leer, paquete_para_ia
+from . import plantillas as P
+from . import rubros as R
+from .motor import AUDIOS, IMAGENES, TEXTOS, leer, paquete_para_ia
+from .seguridad import (ArchivoMuyGrande, LimiteTamano, copiar_con_limite, extension_permitida,
+                        max_bytes, nombre_para_mostrar)
 
-app = FastAPI(title="lector")
+EXTENSIONES = {".pdf"} | IMAGENES | AUDIOS | TEXTOS
+
+api = FastAPI(title="lector")
 
 
-@app.post("/leer")
+def _elegir(valor: str | None, permitidos: list[str], que: str) -> str | None:
+    """Solo se aceptan nombres que existen en la lista; nada que venga del formulario arma una ruta."""
+    if not valor:
+        return None
+    if valor not in permitidos:
+        raise HTTPException(400, f"{que} desconocido. Opciones: {', '.join(permitidos)}")
+    return valor
+
+
+@api.post("/leer")
 async def leer_archivo(archivo: UploadFile = File(...), rubro: str | None = Form(None),
                        plantilla: str | None = Form(None)):
-    sufijo = Path(archivo.filename or "x").suffix
-    with tempfile.NamedTemporaryFile(suffix=sufijo) as tmp:
-        tmp.write(await archivo.read())
-        tmp.flush()
-        res = leer(tmp.name, rubro, plantilla)
+    rubro = _elegir(rubro, R.listar(), "rubro")
+    plantilla = _elegir(plantilla, P.listar(), "plantilla")
+    ext = extension_permitida(archivo.filename, EXTENSIONES)
+    if ext is None:
+        raise HTTPException(415, "Tipo de archivo no permitido. Usa: " + ", ".join(sorted(EXTENSIONES)))
+    # Carpeta temporal propia y nombre puesto por el servidor; se borra sola al terminar.
+    with tempfile.TemporaryDirectory(prefix="lector-") as carpeta:
+        ruta = Path(carpeta) / f"entrada{ext}"
+        try:
+            with open(ruta, "wb") as destino:
+                await copiar_con_limite(archivo.read, destino, max_bytes())
+        except ArchivoMuyGrande as e:
+            raise HTTPException(413, str(e)) from None
+        finally:
+            await archivo.close()
+        res = leer(ruta, rubro, plantilla)
+    nombre = nombre_para_mostrar(archivo.filename)
     d = res.a_dict(con_texto=False)
-    d["archivo"] = archivo.filename
-    d["paquete_para_ia"] = paquete_para_ia(res, plantilla)
+    d["archivo"] = nombre
+    paquete = paquete_para_ia(res, plantilla)
+    if paquete:
+        paquete["archivo"] = nombre
+    d["paquete_para_ia"] = paquete
     return d
+
+
+# Lo que corre uvicorn: la API con el límite de tamaño por delante (corta antes de leer todo).
+app = LimiteTamano(api)

@@ -13,6 +13,7 @@ from datetime import date
 from pathlib import Path
 
 from .resultado import Campo, Resultado
+from .seguridad import nombre_simple, ruta_dentro
 
 CARPETA = Path(__file__).resolve().parent.parent / "plantillas"
 NUMEROS = {"un": 1, "uno": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6,
@@ -22,7 +23,9 @@ MESES = {m: i for i, m in enumerate(["ene", "feb", "mar", "abr", "may", "jun", "
 
 
 def cargar(nombre: str) -> dict:
-    cfg = tomllib.loads((CARPETA / f"{nombre}.toml").read_text(encoding="utf-8"))
+    if not nombre_simple(nombre):
+        raise ValueError(f"Nombre de plantilla no válido: {nombre!r}")
+    cfg = tomllib.loads(ruta_dentro(CARPETA, f"{nombre}.toml").read_text(encoding="utf-8"))
     for c in cfg.get("campo", []):
         c["_re"] = re.compile(c["regex"], re.I | re.M)
     if "filas" in cfg:
