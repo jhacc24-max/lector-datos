@@ -1,0 +1,25 @@
+# Ejemplos con la respuesta correcta. `python -m lector probar construccion` los corre.
+[[caso]]
+entrada = 'Tubo PVC SAP 1 1/4" x 5m'
+medidas = ['1 1/4"']
+[[caso]]
+entrada = 'Codo PVC 11/4" (OCR pegado)'
+medidas = ['1 1/4"']
+revisar = true
+[[caso]]
+entrada = 'Tee 1-1/2 pulg'
+medidas = ['1 1/2"']
+[[caso]]
+entrada = 'Reducción 3/4" a 1/2"'
+medidas = ['3/4"', '1/2"']
+[[caso]]
+entrada = 'Unión 1½"'
+medidas = ['1 1/2"']
+[[caso]]
+entrada = 'Niple 13/8"'
+medidas = ['1 3/8"']
+revisar = true
+nota = "1 3/8 no es comercial aquí: queda ambigua y se revisa"
+[[caso]]
+entrada = 'Cable 12 AWG y termomagnético 20 A'
+otros = ["12 AWG", "20 A"]

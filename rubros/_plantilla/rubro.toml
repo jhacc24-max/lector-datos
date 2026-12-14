@@ -1,0 +1,40 @@
+# Plantilla: copia esta carpeta con el nombre del rubro nuevo y cambia todo
+[meta]
+nombre = "nuevo"
+descripcion = "Materiales de construcción, gasfitería y electricidad. Medidas en pulgadas con fracciones."
+
+[sinonimos]
+# canónico = [variantes que se escriben en la calle o en facturas]
+"tubo PVC" = ["tuberia pvc", "tubería pvc", "tubo de pvc"]
+"tee" = ["te", "tes", "tees"]
+"codo" = ["codos"]
+"unión universal" = ["union universal", "u. universal", "uu"]
+"cinta teflón" = ["teflon", "cinta teflon"]
+"pegamento PVC" = ["pegamento oatey", "cola pvc"]
+"cable" = ["conductor"]
+"tomacorriente" = ["toma corriente", "enchufe hembra"]
+"interruptor termomagnético" = ["llave termica", "llave térmica", "termomagnetico", "termomagnético"]
+
+[medidas]
+fracciones = true
+denominadores = [2, 4, 8, 16, 32, 64]
+# Medidas que de verdad se venden. Si el OCR lee "11/4" y 2 3/4" no está aquí pero 1 1/4" sí, se toma 1 1/4" y se marca para revisar.
+comerciales = ["1/8", "1/4", "3/8", "1/2", "5/8", "3/4", "1", "1 1/4", "1 1/2", "2", "2 1/2", "3", "4", "5", "6", "8", "10", "12"]
+
+[confusiones]
+pares = [["O", "0"], ["I", "1"], ["L", "1"], ["S", "5"], ["B", "8"], ["Z", "2"]]
+
+[[patrones]]
+nombre = "cable_awg"
+regex = '(?<!\w)(?P<n>\d{1,2})\s*AWG\b'
+formato = "{n} AWG"
+
+[[patrones]]
+nombre = "cable_mm2"
+regex = '(?<![\d.])(?P<n>\d{1,3}(?:[.,]\d)?)\s*mm(?:2|²)'
+formato = "{n} mm²"
+
+[[patrones]]
+nombre = "amperaje"
+regex = '(?<![\w.])(?P<n>\d{1,3})\s*A\b'
+formato = "{n} A"

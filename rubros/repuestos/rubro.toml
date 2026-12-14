@@ -1,0 +1,75 @@
+# Paquete de rubro: repuestos de autos y motos
+[meta]
+nombre = "repuestos"
+descripcion = "Repuestos de autos y motos: llantas, aceites, rodajes, roscas, cadenas, códigos de fábrica."
+
+[sinonimos]
+"pastillas de freno" = ["balatas", "pastilla de freno", "pastillas", "zapatas de disco"]
+"zapatas de freno" = ["zapatas", "bandas de freno"]
+"correa de distribución" = ["faja de distribucion", "faja de distribución", "banda de tiempo", "correa de tiempo"]
+"correa" = ["faja", "banda"]
+"llanta" = ["neumatico", "neumático", "jebe", "caucho", "goma"]
+"cámara" = ["camara", "tubo interior"]
+"bujía" = ["bujia", "chispero"]
+"rodaje" = ["rodamiento", "ruleman", "rulemán", "balinera", "cojinete"]
+"kit de arrastre" = ["kit de transmision", "kit de transmisión", "kit cadena", "kit de cadena"]
+"aceite de motor" = ["aceite motor", "lubricante de motor"]
+"filtro de aceite" = ["filtro aceite"]
+"amortiguador" = ["shock", "amortiguadores"]
+"embrague" = ["clutch", "croche"]
+"Bajaj Pulsar" = ["pulsar"]
+"Honda CG" = ["cg"]
+
+[medidas]
+fracciones = false   # en repuestos las barras son de llantas, no fracciones
+
+[confusiones]
+# Solo se corrige un código si el resultado existe en el catálogo.
+pares = [["O", "0"], ["Q", "0"], ["D", "0"], ["I", "1"], ["L", "1"], ["S", "5"], ["B", "8"], ["Z", "2"], ["G", "6"]]
+
+[[patrones]]
+nombre = "llanta_auto"
+regex = '(?<!\d)(?P<ancho>\d{3})\s*/\s*(?P<perfil>\d{2})\s*(?P<tipo>Z?R|-)\s*(?P<aro>\d{2})(?:\s*(?P<carga>\d{2,3})(?P<vel>[A-Z]))?'
+formato = "{ancho}/{perfil}R{aro} {carga}{vel}"
+nota = "No es fracción: ancho/perfil y aro"
+
+[[patrones]]
+nombre = "llanta_moto"
+regex = '(?<![\d/])(?P<ancho>\d{2,3})\s*/\s*(?P<perfil>\d{2,3})\s*-\s*(?P<aro>\d{2})\b'
+formato = "{ancho}/{perfil}-{aro}"
+
+[[patrones]]
+nombre = "llanta_moto_pulg"
+regex = '(?<![\d/.])(?P<ancho>\d{1,2}[.,]\d{2})\s*[-x]\s*(?P<aro>\d{2})\b'
+formato = "{ancho}-{aro}"
+
+[[patrones]]
+nombre = "rosca_metrica"
+regex = '(?<!\w)M\s?(?P<d>\d{1,2})\s*[xX×]\s*(?P<paso>\d(?:[.,]\d{1,2})?)'
+formato = "M{d}x{paso}"
+
+[[patrones]]
+nombre = "viscosidad"
+regex = '(?<!\w)(?P<frio>0|5|10|15|20|25)\s*W\s*-?\s*(?P<caliente>\d{2})\b'
+formato = "{frio}W-{caliente}"
+
+[[patrones]]
+nombre = "rodaje"
+regex = '(?<![\w-])(?P<serie>6[0-3]\d{2}|62\d{2}|63\d{2})\s*-?\s*(?P<sello>2RS|RS|ZZ|2Z|Z)?\b'
+formato = "{serie}-{sello}"
+
+[[patrones]]
+nombre = "cadena"
+regex = '(?<!\w)(?P<paso>415|420|428|520|525|530)(?P<ref>H|HD|O|X)?\s*[-x]?\s*(?P<eslabones>\d{2,3})\s*L\b'
+formato = "{paso}{ref}-{eslabones}L"
+
+[[patrones]]
+nombre = "cilindrada"
+regex = '(?<![\w.])(?P<cc>\d{2,4})\s*(?:cc|c\.c\.)'
+formato = "{cc} cc"
+
+[[patrones]]
+nombre = "codigo"
+# códigos de fábrica: letras y números, al menos un dígito, 5 a 16 caracteres
+regex = '(?<![\w-])(?=[A-Z0-9-]*\d)[A-Z][A-Z0-9-]{4,15}(?![\w-])'
+mayusculas = true

@@ -1,0 +1,16 @@
+[project]
+name = "lector"
+version = "0.1.0"
+description = "Motor gratis para leer fotos, PDF y audio y devolver datos ordenados (sin gastar tokens)"
+requires-python = ">=3.11"
+dependencies = ["pypdfium2>=4", "pdfplumber>=0.11", "pillow", "numpy"]
+
+[project.optional-dependencies]
+ocr = ["rapidocr_onnxruntime>=1.2"]
+audio = ["faster-whisper>=1.1"]
+servidor = ["fastapi", "uvicorn", "python-multipart"]
+todo = ["rapidocr_onnxruntime>=1.2", "faster-whisper>=1.1", "fastapi", "uvicorn", "python-multipart"]
+dev = ["pytest", "fpdf2"]
+
+[tool.setuptools.packages.find]
+include = ["lector*"]

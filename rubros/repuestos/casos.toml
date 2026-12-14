@@ -1,0 +1,22 @@
+[[caso]]
+entrada = "Llanta 185/65 R15 88H"
+otros = ["185/65R15 88H"]
+[[caso]]
+entrada = "llanta moto 90/90-17 y 2.75-18"
+otros = ["90/90-17", "2.75-18"]
+[[caso]]
+entrada = "Aceite 10w40 y rodaje 6203 2RS"
+otros = ["10W-40", "6203-2RS"]
+[[caso]]
+entrada = "kit cadena 428H 130L pulsar"
+otros = ["428H-130L"]
+[[caso]]
+entrada = "pernos M10 x 1.25"
+otros = ["M10x1.25"]
+[[caso]]
+entrada = "Pastillas DKO12O14O"
+otros = ["DK0120140"]
+nota = "O leídas en vez de 0: se corrige porque existe en el catálogo"
+[[caso]]
+entrada = "balatas pulsar 200"
+sinonimos = "pastillas de freno Bajaj Pulsar 200"

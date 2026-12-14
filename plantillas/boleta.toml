@@ -1,0 +1,43 @@
+[meta]
+nombre = "boleta"
+descripcion = "Boleta o factura electrónica de proveedor (Perú): emisor, RUC, serie-número, fecha, items y totales."
+
+[[campo]]
+nombre = "ruc_emisor"
+regex = 'R\.?\s*U\.?\s*C\.?\s*:?\s*N?[°º]?\s*(\d{11})'
+tipo = "ruc"
+requerido = true
+[[campo]]
+nombre = "comprobante"
+regex = '\b([BF][A-Z0-9]{3}\s*-\s*\d{1,8})\b'
+requerido = true
+[[campo]]
+nombre = "fecha"
+regex = 'Fecha(?:\s*de\s*emisi[oó]n)?\s*:?\s*(\d{1,2}[/\-.]\d{1,2}[/\-.]\d{2,4})'
+tipo = "fecha"
+requerido = true
+[[campo]]
+nombre = "subtotal"
+regex = '(?:Op\.?\s*Gravada|Sub\s*total|Valor\s*de\s*venta)\s*:?\s*(?:S/\.?)?\s*([\d.,]+)'
+tipo = "dinero"
+[[campo]]
+nombre = "igv"
+regex = 'I\.?G\.?V\.?\s*(?:\(?18\s*%\)?)?\s*:?\s*(?:S/\.?)?\s*([\d.,]+)'
+tipo = "dinero"
+[[campo]]
+nombre = "total"
+regex = '(?:Importe\s*)?Total\s*(?:a\s*pagar)?\s*:?\s*(?:S/\.?)?\s*([\d.,]+)'
+tipo = "dinero"
+requerido = true
+
+[filas]
+# 2  CAJA  Paracetamol 500mg x 100   12.50   25.00
+regex = '^\s*(?P<cantidad>\d+(?:[.,]\d+)?)\s+(?P<unidad>UND|UNID|NIU|CAJA|CJA|FCO|BLS|TAB|KG|PQT|DOC)\.?\s+(?P<descripcion>.+?)\s+(?P<precio>\d[\d.,]*)\s+(?P<parcial>\d[\d.,]*)\s*$'
+[filas.tipos]
+cantidad = "numero"
+precio = "dinero"
+parcial = "dinero"
+
+[validar]
+cantidad_por_precio = true
+igv = 0.18

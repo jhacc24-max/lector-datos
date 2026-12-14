@@ -1,0 +1,47 @@
+[meta]
+nombre = "cotizacion"
+descripcion = "Cotización o proforma: número, cliente, RUC, fecha, partidas y totales."
+
+[[campo]]
+nombre = "numero"
+regex = 'Cotizaci[oó]n\s*N[°ºo]?\.?\s*:?\s*(\d+)'
+tipo = "entero"
+requerido = true
+[[campo]]
+nombre = "cliente"
+regex = '(?:Cliente|Señor(?:es)?|Sr\.?)\s*:\s*(.+)$'
+requerido = true
+[[campo]]
+nombre = "ruc"
+regex = 'R\.?\s*U\.?\s*C\.?\s*(?:/\s*DNI)?\s*:?\s*(\d[\d ]{10,12})'
+tipo = "ruc"
+[[campo]]
+nombre = "fecha"
+regex = 'Fecha\s*:?\s*([\d]{1,2}[/\-.][\d]{1,2}[/\-.][\d]{2,4}|\d{1,2}\s*de\s*\w+\s*(?:de(?:l)?)?\s*\d{4})'
+tipo = "fecha"
+[[campo]]
+nombre = "subtotal"
+regex = '(?:Sub\s*total|Costo\s*directo)\s*:?\s*(?:S/\.?)?\s*([\d.,]+)'
+tipo = "dinero"
+[[campo]]
+nombre = "igv"
+regex = 'I\.?G\.?V\.?\s*(?:\(?18\s*%\)?)?\s*:?\s*(?:S/\.?)?\s*([\d.,]+)'
+tipo = "dinero"
+[[campo]]
+nombre = "total"
+regex = '^\s*(?:Precio\s*)?Total\s*(?:a\s*pagar)?\s*:?\s*(?:S/\.?)?\s*([\d.,]+)'
+tipo = "dinero"
+requerido = true
+
+[filas]
+# 1.01  UND  Tubo PVC SAP 1 1/4" x 5m   10   S/ 25.50   S/ 255.00
+regex = '^\s*(?P<item>\d+(?:\.\d+)*)\s+(?P<unidad>UND|UNID|M|ML|M2|M3|KG|GLB|PZA|JGO|ROLLO|BOLSA|GLN)\.?\s+(?P<descripcion>.+?)\s+(?P<cantidad>\d+(?:[.,]\d+)?)\s+(?:S/\.?\s*)?(?P<precio>[\d.,]+)\s+(?:S/\.?\s*)?(?P<parcial>[\d.,]+)\s*$'
+[filas.tipos]
+cantidad = "numero"
+precio = "dinero"
+parcial = "dinero"
+
+[validar]
+cantidad_por_precio = true
+suma_filas = "subtotal"
+igv = 0.18

@@ -1,0 +1,18 @@
+[meta]
+nombre = "pedido"
+descripcion = "Pedido dictado o escrito (nota de voz, WhatsApp): cantidades y productos."
+palabras_a_numeros = true
+
+[[campo]]
+nombre = "direccion"
+regex = '(?:a la|en la|direcci[oó]n:?|para la|para)\s+((?:av(?:enida)?|calle|jr|jir[oó]n|psje|pasaje|mz)\.?\s+[^,]+?)(?=\s+(?:a|para) las\b|,|$)'
+[[campo]]
+nombre = "hora"
+regex = '(?:a las|para las)\s+(\d{1,2}(?::\d{2})?\s*(?:am|pm|de la (?:mañana|tarde|noche))?)'
+
+[filas]
+modo = "trozos"
+# cada trozo: "2 kilos de pollo", "3 cajas de paracetamol", "1 cadena 428H 130L"
+regex = '^(?:.*?\b(?:quiero|necesito|mandame|mándame|envíame|enviame|deme|dame|pedido:?)\s+)?(?P<cantidad>\d+(?:[.,]\d+)?)\s+(?:(?P<unidad>kilos?|kg|cajas?|unidades?|docenas?|litros?|paquetes?|botellas?|ramos?|juegos?)\s+)?(?:de\s+)?(?P<descripcion>.+)$'
+[filas.tipos]
+cantidad = "numero"

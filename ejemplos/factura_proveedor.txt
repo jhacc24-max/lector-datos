@@ -1,0 +1,9 @@
+FARMA DISTRIBUIDORA SAC
+RUC: 20606060601
+FACTURA ELECTRONICA F001-00012345
+Fecha de emision: 10/12/2026
+2  CAJA  Paracetamol 500mg x 100   12.50   25.00
+3  FCO  Jarabe tos 120ml   8.00   24.00
+Op. Gravada: S/ 41.53
+IGV 18%: S/ 7.47
+Importe Total: S/ 49.00
