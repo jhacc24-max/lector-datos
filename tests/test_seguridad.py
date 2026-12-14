@@ -58,7 +58,7 @@ def _llamar(app, trozos, headers=()):
 def test_limite_por_content_length_no_lee_nada():
     app = LimiteTamano(_app_que_lee_todo(), maximo=1000)
     estado, cuerpo, pedidos = _llamar(app, [b"x" * 5000], headers=[(b"content-length", b"5000")])
-    assert estado == 413 and "límite" in cuerpo.decode()
+    assert estado == 413 and "tope" in cuerpo.decode()
     assert pedidos == 0          # se rechazó antes de leer el cuerpo
 
 
@@ -101,9 +101,9 @@ def test_limite_configurable(monkeypatch):
     monkeypatch.setenv("LECTOR_MAX_MB", "2")
     assert max_bytes() == 2 * MB
     monkeypatch.setenv("LECTOR_MAX_MB", "no-numero")
-    assert max_bytes() == 25 * MB
+    assert max_bytes() == 200 * MB
     monkeypatch.delenv("LECTOR_MAX_MB")
-    assert max_bytes() == 25 * MB
+    assert max_bytes() == 200 * MB
 
 
 # ---------------- rutas ----------------
@@ -166,8 +166,9 @@ def cliente(monkeypatch):
     pytest.importorskip("multipart")
     from fastapi.testclient import TestClient
     monkeypatch.setenv("LECTOR_MAX_MB", "0.01")      # ~10 KB para la prueba
+    monkeypatch.setenv("LECTOR_API_KEY", "clave-inventada-de-prueba-0123456789abcdef")
     from lector import servidor
-    return TestClient(servidor.app)
+    return TestClient(servidor.app, headers={"X-API-Key": "clave-inventada-de-prueba-0123456789abcdef"})
 
 
 def test_api_archivo_grande_413(cliente):
@@ -191,3 +192,9 @@ def test_api_nombre_con_ruta_no_escapa(cliente):
                      data={"rubro": "construccion", "plantilla": "pedido"})
     assert r.status_code == 200
     assert r.json()["archivo"] == "pedido.txt"
+
+
+def test_api_sin_clave_401(cliente):
+    r = cliente.post("/leer", files={"archivo": ("p.txt", b"2 codos", "text/plain")},
+                     headers={"X-API-Key": "otra-clave"})
+    assert r.status_code == 401

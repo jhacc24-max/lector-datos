@@ -2,6 +2,7 @@
   python -m lector leer ARCHIVO [--rubro construccion] [--plantilla cotizacion] [--catalogo cat.csv] [--salida x.json] [--cache carpeta] [--sin-texto]
   python -m lector probar RUBRO        corre los casos de prueba del rubro
   python -m lector listar              rubros y plantillas disponibles
+  python -m lector clave               genera una clave larga al azar para LECTOR_API_KEY
 """
 from __future__ import annotations
 
@@ -53,7 +54,12 @@ def main(argv=None) -> int:
     p = sub.add_parser("probar")
     p.add_argument("rubro")
     sub.add_parser("listar")
+    sub.add_parser("clave")
     a = ap.parse_args(argv)
+    if a.cmd == "clave":
+        from .acceso import nueva_clave
+        print(nueva_clave())
+        return 0
     if a.cmd == "listar":
         print("rubros:", ", ".join(listar()))
         print("plantillas:", ", ".join(plantillas.listar()))

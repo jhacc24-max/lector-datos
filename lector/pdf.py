@@ -32,10 +32,20 @@ def leer_tablas(ruta: Path) -> list[list[list[str]]]:
     return tablas
 
 
-def a_imagenes(ruta: Path, escala: float = 2.5):
-    """Páginas como imágenes PIL, para mandar un PDF escaneado al OCR."""
+def a_imagenes(ruta: Path, escala: float = 2.5, hasta: int | None = None, max_lado: int = 4000):
+    """Páginas como imágenes PIL, una por una, para mandar un PDF escaneado al OCR.
+
+    hasta: cuántas páginas como máximo. max_lado: si la página es enorme (planos, afiches),
+    se baja la escala para que el lado más largo no pase de max_lado y no se llene la memoria.
+    """
     import pypdfium2 as pdfium
     pdf = pdfium.PdfDocument(str(ruta))
-    for i in range(len(pdf)):
-        yield pdf[i].render(scale=escala).to_pil()
-    pdf.close()
+    try:
+        for i in range(min(len(pdf), hasta) if hasta else len(pdf)):
+            pagina = pdf[i]
+            ancho, alto = pagina.get_size()
+            e = min(escala, max_lado / max(ancho, alto, 1))
+            yield pagina.render(scale=e).to_pil()
+            pagina.close()
+    finally:
+        pdf.close()

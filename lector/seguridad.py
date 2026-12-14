@@ -4,7 +4,8 @@
 - Nombres seguros: el nombre del archivo del cliente nunca arma una ruta; solo se mira su
   extensión y debe estar en la lista permitida. Rubro y plantilla deben ser nombres simples.
 
-Límite configurable con la variable de entorno LECTOR_MAX_MB (por defecto 25).
+Tope de seguridad configurable con LECTOR_MAX_MB (por defecto 200). No es para rechazar fotos
+buenas: las fotos grandes se reducen solas antes del OCR (preparar.py). El tope solo frena abusos.
 """
 from __future__ import annotations
 
@@ -14,16 +15,23 @@ import re
 from pathlib import Path, PureWindowsPath
 
 MB = 1024 * 1024
-MAX_MB_POR_DEFECTO = 25
+MAX_MB_POR_DEFECTO = 200
 # Lo que el formulario agrega aparte del archivo (cabeceras multipart, rubro, plantilla).
 HOLGURA_FORMULARIO = 64 * 1024
 
 _NOMBRE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_-]{0,63}")
 
 
+def mensaje_tope(maximo: int) -> str:
+    mb = max(1, round(maximo / MB))
+    return (f"El archivo pasa el tope de seguridad de {mb} MB. Una foto se puede reducir en el teléfono "
+            "o en la página antes de subirla (web/reducir-antes-de-subir.js); un PDF se puede dividir "
+            "en partes; un audio largo se puede mandar en trozos.")
+
+
 class ArchivoMuyGrande(Exception):
     def __init__(self, maximo: int):
-        super().__init__(f"El archivo pasa el límite de {maximo // MB} MB")
+        super().__init__(mensaje_tope(maximo))
         self.maximo = maximo
 
 
@@ -152,4 +160,4 @@ async def _responder(send, codigo: int, cuerpo: dict) -> None:
 
 
 async def _responder_413(send, maximo: int) -> None:
-    await _responder(send, 413, {"detail": f"El archivo pasa el límite de {max(1, round(maximo / MB))} MB"})
+    await _responder(send, 413, {"detail": mensaje_tope(maximo)})
