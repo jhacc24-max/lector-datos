@@ -15,6 +15,7 @@ La IA solo entra cuando las reglas no alcanzan, y aun así recibe un paquete cor
 Después de leer:
 1. **Rubro** (`rubros/<nombre>/rubro.toml`): sinónimos, formatos protegidos, letras que el OCR confunde, medidas.
 2. **Plantilla** (`plantillas/<tipo>.toml`): qué campos y filas sacar, y qué debe cuadrar (cantidad x precio, suma, IGV, RUC).
+3. **Facturas y boletas por foto** (`--plantilla comprobante`, `lector/comprobantes.py`): usa la posición de cada texto en la foto (sirve con fotos inclinadas), lee columnas (código del proveedor, lote, vencimiento, precio, subtotal) o tickets en dos renglones, y confirma el total con 2 o más fuentes (suma de líneas, gravado + IGV, gravado x 1.18 y total en letras).
 3. **Confianza por dato** y `necesita_revision`: lo dudoso no se adivina, se marca.
 
 ## Uso
@@ -24,6 +25,7 @@ pip install -e ".[todo]"         # + audio + API
 python -m lector listar
 python -m lector leer foto.jpg --rubro construccion --plantilla cotizacion --salida out.json
 python -m lector probar repuestos   # corre los casos del rubro
+python -m lector leer factura.jpg --rubro botica --plantilla comprobante
 ```
 En Python:
 ```python
@@ -59,5 +61,5 @@ En repuestos las barras son de llantas (`185/65R15`, `90/90-17`) y nunca se leen
 - Licencias: todo Apache/MIT/BSD. Se evitó PyMuPDF (AGPL).
 
 ## Pruebas
-`python -m pytest tests` (9 pruebas: rubros, PDF con texto, foto, PDF escaneado, pedido de chat, factura con RUC malo).
+`python -m pytest tests` (14 pruebas: rubros, PDF con texto, foto, PDF escaneado, pedido de chat, factura con RUC malo y comprobantes con datos inventados).
 Ejemplos en `ejemplos/` (datos inventados).

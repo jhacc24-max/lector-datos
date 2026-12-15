@@ -5,7 +5,8 @@ markmap:
 ---
 # Lector de datos (imagen, PDF, audio)
 ## Siguiente paso
-- ⏳ Probar con tus fotos, PDF y audios reales
+- 🔄 Probar con tus fotos, PDF y audios reales (fotos botica ✅ 15-dic)
+- ⏳ Comparar compras de la botica con la base
 - ✅ Repo privado lector-datos (14-dic)
 ## Investigación (paso 1)
 - ✅ 30 repos revisados (14-dic)
@@ -19,7 +20,7 @@ markmap:
 ## Motor (paso 3)
 - ✅ Ruteador por tipo de archivo
 - ✅ PDF texto: pypdfium2 + pdfplumber
-- ✅ Fotos: RapidOCR y PaddleOCR-VL
+- ✅ Fotos: RapidOCR 3 (PP-OCRv6) y PaddleOCR-VL
 - ⏳ Probar PP-OCRv5 latín y PaddleOCR-VL
 - 🔄 Audio: faster-whisper (sin probar)
 - ✅ Normalizador de medidas
@@ -28,15 +29,16 @@ markmap:
 - ✅ API para web y bots
 ## Paquetes por uso
 - 🔄 Cotizaciones albrisa (plantilla base)
-- 🔄 Boletas de la botica (plantilla base)
+- ✅ Facturas y boletas de la botica (13/13 cuadran, 15-dic)
 - 🔄 Pedidos de chat y audio
 ## Paquetes por rubro
 - ✅ Plantilla de paquete de rubro
 - 🔄 Repuestos autos y motos (7/7 casos)
+- ✅ Botica (unidades, concentración, vencimiento)
 - ⏳ Panel de especialistas por rubro
 ## Skill y pruebas
-- 🔄 Skill delgada lector-datos (falta guardarla)
-- ⏳ Pruebas con tus archivos reales
+- ✅ Skill delgada lector-datos
+- 🔄 Pruebas con tus archivos reales
 ## Relaciones
 - Repo privado lector-datos (14-dic) -> Skill delgada lector-datos : alimenta
 - Informe y tabla comparativa -> Ruteador por tipo de archivo : alimenta
@@ -50,5 +52,6 @@ markmap:
 - Código de fotos (proyecto cotizacion) -> Normalizador de medidas : alimenta
 - Normalizador de medidas -> Plantilla de paquete de rubro : reemplaza
 - Plantilla de paquete de rubro -> Repuestos autos y motos : usa
+- Facturas y boletas de la botica (13/13 cuadran, 15-dic) -> Comparar compras de la botica con la base : alimenta
 ## Resúmenes
 - PDF texto: pypdfium2 + pdfplumber + Fotos: RapidOCR y PaddleOCR-VL + Audio: faster-whisper : lectores gratis
