@@ -35,9 +35,29 @@ if res.necesita_revision:
 ```
 Como API (web, app o bot de WhatsApp/Telegram):
 ```bash
-uvicorn lector.servidor:app --port 8000
+LECTOR_MODO=desarrollo uvicorn lector.servidor:app --port 8000   # en tu PC; en internet, con clave (abajo)
 # POST /leer  archivo=@foto.jpg  rubro=repuestos  plantilla=pedido
 ```
+### Poner la API en internet: la clave
+La API es la puerta por donde tus apps mandan un archivo y reciben los datos. Sin clave no arranca.
+
+1. Genera la clave (una vez): `python -m lector clave`
+2. Ponla en el **servidor del lector** como variable de entorno `LECTOR_API_KEY` (en Render, Railway o Fly: sección *Environment variables*; en tu PC o un VPS: archivo `.env`, copiando `.env.example`).
+3. Ponla también como **secreto del lado servidor** de tu app, nunca en el código del navegador o del celular: por ejemplo `supabase secrets set LECTOR_API_KEY=...` y la función `web/supabase-funcion-lector.ts`, que revisa que el usuario esté conectado y reenvía el archivo con la clave.
+4. Quien llame manda la cabecera `X-API-Key: <clave>` (o `Authorization: Bearer <clave>`). Sin clave buena: 401.
+
+Además:
+- **Pedidos por minuto:** 30 por clave e IP (`LECTOR_PEDIDOS_POR_MINUTO`). Pasado: 429 con `Retry-After`. Se cuenta en memoria, por proceso.
+- **Cambiar de clave sin cortar:** `LECTOR_API_KEY=nueva,vieja`, actualizas las apps y luego quitas la vieja.
+- **Para probar en tu PC sin clave:** `LECTOR_MODO=desarrollo`.
+
+### Archivos grandes: se adaptan, no se rechazan
+- **Fotos:** se giran según la cámara, se les quitan los datos del celular (GPS, modelo) y, si son enormes, se bajan a 4000 px de lado antes del OCR (`LECTOR_MAX_LADO`). Las muy chicas se agrandan hasta 1000 px (`LECTOR_MIN_LADO`). Acepta fotos de celulares de 200 megapíxeles.
+- **Antes de subir:** `web/reducir-antes-de-subir.js` pasa la foto a WebP en el navegador; sube mucho más rápido. Para guardar la foto en tu app: `lector.preparar.a_webp(ruta, destino)`.
+- **PDF escaneados:** se leen página por página; las primeras 100 (`LECTOR_MAX_PAGINAS`) y del resto se avisa.
+- **Audio:** va tal cual; faster-whisper ya lo pasa a 16 kHz mono por dentro.
+- **Tope de seguridad:** 200 MB (`LECTOR_MAX_MB`), solo para frenar abusos. Se corta antes de leer el archivo entero (413).
+- Solo PDF, imágenes, audios y texto (si no, 415). El archivo se guarda con nombre del servidor en una carpeta temporal que se borra sola. `rubro` y `plantilla` deben existir (si no, 400).
 
 ## Rubro nuevo (ej. repuestos, floristería, botica)
 1. Copia `rubros/_plantilla/` con el nombre del rubro.

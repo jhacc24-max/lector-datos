@@ -16,6 +16,8 @@ from fractions import Fraction
 from itertools import product
 from pathlib import Path
 
+from .seguridad import nombre_simple, ruta_dentro
+
 CARPETA_RUBROS = Path(__file__).resolve().parent.parent / "rubros"
 UNICODE_FRAC = {"¼": "1/4", "½": "1/2", "¾": "3/4", "⅛": "1/8", "⅜": "3/8", "⅝": "5/8", "⅞": "7/8"}
 PULG = r'(?:\s*(?:"|”|″|\'\'|pulg(?:adas?)?\.?|plg\.?|in\b))'
@@ -42,7 +44,9 @@ class Rubro:
     # ---------------- carga ----------------
     @classmethod
     def cargar(cls, nombre: str, carpeta: Path | None = None, catalogo: Path | None = None) -> "Rubro":
-        base = (carpeta or CARPETA_RUBROS) / nombre
+        if not nombre_simple(nombre):
+            raise ValueError(f"Nombre de rubro no válido: {nombre!r}")
+        base = ruta_dentro(carpeta or CARPETA_RUBROS, nombre)
         cfg = tomllib.loads((base / "rubro.toml").read_text(encoding="utf-8"))
         r = cls(nombre=nombre)
         for canon, variantes in cfg.get("sinonimos", {}).items():
