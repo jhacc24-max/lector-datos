@@ -6,6 +6,7 @@ Devuelve líneas con caja y confianza, y las posiciones donde hay huecos entre c
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 _motor = None
@@ -16,6 +17,7 @@ class Linea:
     texto: str
     confianza: float
     caja: tuple[float, float, float, float]   # x0, y0, x1, y1
+    angulo: float = 0.0                         # inclinación del borde superior (radianes)
 
 
 def _rapidocr():
@@ -37,12 +39,18 @@ def leer_imagen(imagen) -> list[Linea]:
         imagen = Image.open(imagen if not isinstance(imagen, bytes) else __import__("io").BytesIO(imagen))
     arr = np.array(imagen.convert("RGB"))
     out = _rapidocr()(arr)
-    filas = out[0] if isinstance(out, tuple) else list(zip(out.boxes, out.txts, out.scores)) if out.boxes is not None else []
+    if isinstance(out, tuple):
+        filas = out[0]
+    elif getattr(out, "boxes", None) is not None:
+        filas = list(zip(out.boxes, out.txts, out.scores))
+    else:
+        filas = []
     lineas = []
     for item in filas or []:
         caja, texto, conf = item
-        xs, ys = [p[0] for p in caja], [p[1] for p in caja]
-        lineas.append(Linea(str(texto), float(conf), (min(xs), min(ys), max(xs), max(ys))))
+        xs, ys = [float(p[0]) for p in caja], [float(p[1]) for p in caja]
+        ang = math.atan2(ys[1] - ys[0], xs[1] - xs[0]) if len(xs) >= 2 and xs[1] != xs[0] else 0.0
+        lineas.append(Linea(str(texto), float(conf), (min(xs), min(ys), max(xs), max(ys)), ang))
     return ordenar(lineas)
 
 

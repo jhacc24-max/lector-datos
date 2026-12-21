@@ -58,6 +58,7 @@ def leer(archivo, rubro: str | Rubro | None = None, plantilla: str | None = None
     rb = Rubro.cargar(rubro, catalogo=Path(catalogo) if catalogo else None) if isinstance(rubro, str) else rubro
     tipo = tipo_de(ruta)
     huecos: set[int] = set()
+    cajas_ocr = None
     if tipo == "pdf":
         from . import pdf
         con_texto, n = pdf.tiene_texto(ruta)
@@ -71,6 +72,7 @@ def leer(archivo, rubro: str | Rubro | None = None, plantilla: str | None = None
             for img in pdf.a_imagenes(ruta, hasta=tope):
                 img, _ = preparar(img)
                 lineas = ocr.leer_imagen(img)
+                cajas_ocr = (cajas_ocr or []) + lineas if n == 1 else cajas_ocr
                 t, _ = ocr.a_texto(lineas)
                 textos.append(t)
                 confs.append(ocr.confianza_media(lineas))
@@ -91,6 +93,7 @@ def leer(archivo, rubro: str | Rubro | None = None, plantilla: str | None = None
         except Exception:   # formato que Pillow no abre (p. ej. HEIC sin pillow-heif): va tal cual
             img = ruta
         lineas = ocr.leer_imagen(img)
+        cajas_ocr = lineas
         texto, huecos = ocr.a_texto(lineas)
         res = Resultado(str(ruta), "imagen", "rapidocr", texto, 1, ocr.confianza_media(lineas))
         for nota in notas:
@@ -112,7 +115,13 @@ def leer(archivo, rubro: str | Rubro | None = None, plantilla: str | None = None
         for e in res.entidades:
             if e.get("revisar"):
                 res.problema("AVISO", "dato_dudoso", f"{e['original']}: {e['nota']}")
-    if plantilla:
+    if plantilla == "comprobante":
+        from . import comprobantes
+        if cajas_ocr:
+            comprobantes.extraer(cajas_ocr, res, rb)
+        else:   # PDF con texto o texto plano: se usa la plantilla de texto
+            P.aplicar(res, P.cargar("boleta"), rb, base_conf=res.confianza_lectura)
+    elif plantilla:
         P.aplicar(res, P.cargar(plantilla), rb, base_conf=res.confianza_lectura)
     if cache:
         Path(cache).mkdir(parents=True, exist_ok=True)

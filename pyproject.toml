@@ -6,10 +6,10 @@ requires-python = ">=3.11"
 dependencies = ["pypdfium2>=4", "pdfplumber>=0.11", "pillow", "numpy"]
 
 [project.optional-dependencies]
-ocr = ["rapidocr_onnxruntime>=1.2"]
+ocr = ["rapidocr>=3", "onnxruntime"]
 audio = ["faster-whisper>=1.1"]
 servidor = ["fastapi", "uvicorn", "python-multipart"]
-todo = ["rapidocr_onnxruntime>=1.2", "faster-whisper>=1.1", "fastapi", "uvicorn", "python-multipart"]
+todo = ["rapidocr>=3", "onnxruntime", "faster-whisper>=1.1", "fastapi", "uvicorn", "python-multipart"]
 dev = ["pytest", "fpdf2"]
 
 [tool.setuptools.packages.find]

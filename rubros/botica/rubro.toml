@@ -1,0 +1,39 @@
+# Botica / farmacia: facturas y boletas de droguerías (Perú)
+[meta]
+nombre = "botica"
+descripcion = "Medicamentos y productos de botica. Presentaciones (TAB, CAP, AMP, FCO, SOBx2), concentración (mg, ml, %), lote y vencimiento."
+
+[sinonimos]
+"tableta" = ["tab", "tabs", "comp", "comprimido", "tab rec", "tab. rec."]
+"cápsula" = ["cap", "caps", "capsula"]
+"ampolla" = ["amp", "ampolleta"]
+"frasco" = ["fco", "frasco"]
+"sobre" = ["sob", "sobx2", "sach", "sachet"]
+"caja" = ["cja", "caja", "cj"]
+"unidad" = ["und", "uni", "unid"]
+"paquete" = ["pqte", "paq"]
+
+[confusiones]
+# Lo que el OCR suele confundir en estos comprobantes
+pares = [["O", "0"], ["I", "1"], ["l", "1"], ["S", "5"], ["B", "8"]]
+unidades = [["ECO", "FCO"], ["JAB", "TAB"], ["CJA", "CAJA"], ["UNI", "UND"], ["COM", "COMP"]]
+
+[[patrones]]
+nombre = "concentracion"
+regex = '(?<![\w.])(?P<n>\d{1,4}(?:[.,]\d{1,2})?)\s*(?P<u>mg|mcg|g|UI)(?:\s*/\s*(?P<d>\d{0,3}(?:[.,]\d)?)\s*(?P<du>ml|g))?(?![a-z])'
+formato = "{n}{u}"
+
+[[patrones]]
+nombre = "porcentaje"
+regex = '(?<![\w.])(?P<n>\d{1,2}(?:[.,]\d{1,2})?)\s*%'
+formato = "{n}%"
+
+[[patrones]]
+nombre = "volumen"
+regex = '(?<![\w.])(?P<n>\d{1,4})\s*ml\b'
+formato = "{n}ml"
+
+[[patrones]]
+nombre = "vencimiento"
+regex = '(?<!\d)(?P<m>0[1-9]|1[0-2])-(?P<a>20\d{2})(?!\d)'
+formato = "{m}-{a}"

@@ -1,0 +1,10 @@
+# Casos inventados (no son de comprobantes reales)
+[[caso]]
+entrada = "PARACETAMOL 500mg x 100 TAB"
+otros = ["500mg"]
+[[caso]]
+entrada = "AMOXICILINA 250mg/5ml SUSP x 60ml"
+otros = ["250mg", "60ml"]
+[[caso]]
+entrada = "GEL DICLOFENACO 1% x 30g vence 07-2028"
+otros = ["1%", "07-2028"]
